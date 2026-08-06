@@ -54415,6 +54415,202 @@ func (s *QueryEsignAccountResponse) SetEmail(v string) *QueryEsignAccountRespons
 	return s
 }
 
+type DeleteAccountEsignRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 三方账号id
+	ThirdPartyUserId *string `json:"third_party_user_id,omitempty" xml:"third_party_user_id,omitempty" require:"true"`
+	// 用户类型 ORGANIZATION-机构 PERSON
+	UserType *string `json:"user_type,omitempty" xml:"user_type,omitempty" require:"true"`
+}
+
+func (s DeleteAccountEsignRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s DeleteAccountEsignRequest) GoString() string {
+	return s.String()
+}
+
+func (s *DeleteAccountEsignRequest) SetAuthToken(v string) *DeleteAccountEsignRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *DeleteAccountEsignRequest) SetProductInstanceId(v string) *DeleteAccountEsignRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *DeleteAccountEsignRequest) SetThirdPartyUserId(v string) *DeleteAccountEsignRequest {
+	s.ThirdPartyUserId = &v
+	return s
+}
+
+func (s *DeleteAccountEsignRequest) SetUserType(v string) *DeleteAccountEsignRequest {
+	s.UserType = &v
+	return s
+}
+
+type DeleteAccountEsignResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 删除结果 true-成功 false-失败
+	Success *bool `json:"success,omitempty" xml:"success,omitempty"`
+}
+
+func (s DeleteAccountEsignResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s DeleteAccountEsignResponse) GoString() string {
+	return s.String()
+}
+
+func (s *DeleteAccountEsignResponse) SetReqMsgId(v string) *DeleteAccountEsignResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *DeleteAccountEsignResponse) SetResultCode(v string) *DeleteAccountEsignResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *DeleteAccountEsignResponse) SetResultMsg(v string) *DeleteAccountEsignResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *DeleteAccountEsignResponse) SetSuccess(v bool) *DeleteAccountEsignResponse {
+	s.Success = &v
+	return s
+}
+
+type QueryContractCompanyfourmetacheckRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 企业名称
+	CompanyCertName *string `json:"company_cert_name,omitempty" xml:"company_cert_name,omitempty" require:"true"`
+	// 企业证件号码
+	CompanyCertNo *string `json:"company_cert_no,omitempty" xml:"company_cert_no,omitempty" require:"true"`
+	// 认证类型:ENTERPRISE-企业, PERSON-个人
+	CertifyType *string `json:"certify_type,omitempty" xml:"certify_type,omitempty"`
+	// 企业证件号码类型:统一社会信用代码:CRED_ORG_USCC,PERSON_CERT_TYPE:CRED_PSN_CH_IDCARD
+	CompanyCertType *string `json:"company_cert_type,omitempty" xml:"company_cert_type,omitempty" require:"true"`
+	// 企业法人名称
+	LegalPersonCertName *string `json:"legal_person_cert_name,omitempty" xml:"legal_person_cert_name,omitempty" require:"true"`
+	// 企业法人证件号
+	LegalPersonCertNo *string `json:"legal_person_cert_no,omitempty" xml:"legal_person_cert_no,omitempty" require:"true"`
+	// 企业法人证件类型:RESIDENT:居民身份证号,PASSPORT:护照,MILITARY:军官证
+	LegalPersonCertType *string `json:"legal_person_cert_type,omitempty" xml:"legal_person_cert_type,omitempty" require:"true"`
+}
+
+func (s QueryContractCompanyfourmetacheckRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryContractCompanyfourmetacheckRequest) GoString() string {
+	return s.String()
+}
+
+func (s *QueryContractCompanyfourmetacheckRequest) SetAuthToken(v string) *QueryContractCompanyfourmetacheckRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckRequest) SetProductInstanceId(v string) *QueryContractCompanyfourmetacheckRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckRequest) SetCompanyCertName(v string) *QueryContractCompanyfourmetacheckRequest {
+	s.CompanyCertName = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckRequest) SetCompanyCertNo(v string) *QueryContractCompanyfourmetacheckRequest {
+	s.CompanyCertNo = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckRequest) SetCertifyType(v string) *QueryContractCompanyfourmetacheckRequest {
+	s.CertifyType = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckRequest) SetCompanyCertType(v string) *QueryContractCompanyfourmetacheckRequest {
+	s.CompanyCertType = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckRequest) SetLegalPersonCertName(v string) *QueryContractCompanyfourmetacheckRequest {
+	s.LegalPersonCertName = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckRequest) SetLegalPersonCertNo(v string) *QueryContractCompanyfourmetacheckRequest {
+	s.LegalPersonCertNo = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckRequest) SetLegalPersonCertType(v string) *QueryContractCompanyfourmetacheckRequest {
+	s.LegalPersonCertType = &v
+	return s
+}
+
+type QueryContractCompanyfourmetacheckResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 是否验证通过: true-通过, false-不通过
+	Pass *bool `json:"pass,omitempty" xml:"pass,omitempty"`
+	// 验证信息: pass=false生效
+	Message *string `json:"message,omitempty" xml:"message,omitempty"`
+}
+
+func (s QueryContractCompanyfourmetacheckResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryContractCompanyfourmetacheckResponse) GoString() string {
+	return s.String()
+}
+
+func (s *QueryContractCompanyfourmetacheckResponse) SetReqMsgId(v string) *QueryContractCompanyfourmetacheckResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckResponse) SetResultCode(v string) *QueryContractCompanyfourmetacheckResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckResponse) SetResultMsg(v string) *QueryContractCompanyfourmetacheckResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckResponse) SetPass(v bool) *QueryContractCompanyfourmetacheckResponse {
+	s.Pass = &v
+	return s
+}
+
+func (s *QueryContractCompanyfourmetacheckResponse) SetMessage(v string) *QueryContractCompanyfourmetacheckResponse {
+	s.Message = &v
+	return s
+}
+
 type Client struct {
 	Endpoint                *string
 	RegionId                *string
@@ -54545,7 +54741,7 @@ func (client *Client) DoRequest(version *string, action *string, protocol *strin
 				"req_msg_id":       antchainutil.GetNonce(),
 				"access_key":       client.AccessKeyId,
 				"base_sdk_version": tea.String("TeaSDK-2.0"),
-				"sdk_version":      tea.String("1.13.32"),
+				"sdk_version":      tea.String("1.13.35"),
 				"_prod_code":       tea.String("TWC"),
 				"_prod_channel":    tea.String("undefined"),
 			}
@@ -67924,6 +68120,78 @@ func (client *Client) QueryEsignAccountEx(request *QueryEsignAccountRequest, hea
 	}
 	_result = &QueryEsignAccountResponse{}
 	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.esign.account.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 注销e签宝账号（个人&企业）
+//
+// Summary: 注销e签宝账号（个人&企业）
+func (client *Client) DeleteAccountEsign(request *DeleteAccountEsignRequest) (_result *DeleteAccountEsignResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &DeleteAccountEsignResponse{}
+	_body, _err := client.DeleteAccountEsignEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 注销e签宝账号（个人&企业）
+//
+// Summary: 注销e签宝账号（个人&企业）
+func (client *Client) DeleteAccountEsignEx(request *DeleteAccountEsignRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *DeleteAccountEsignResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &DeleteAccountEsignResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.account.esign.delete"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 合同模板四要素校验
+//
+// Summary: 合同模板四要素校验
+func (client *Client) QueryContractCompanyfourmetacheck(request *QueryContractCompanyfourmetacheckRequest) (_result *QueryContractCompanyfourmetacheckResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &QueryContractCompanyfourmetacheckResponse{}
+	_body, _err := client.QueryContractCompanyfourmetacheckEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 合同模板四要素校验
+//
+// Summary: 合同模板四要素校验
+func (client *Client) QueryContractCompanyfourmetacheckEx(request *QueryContractCompanyfourmetacheckRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryContractCompanyfourmetacheckResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &QueryContractCompanyfourmetacheckResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.contract.companyfourmetacheck.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
 	if _err != nil {
 		return _result, _err
 	}
