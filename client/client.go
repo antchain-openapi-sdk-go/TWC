@@ -6,6 +6,7 @@ import (
 	util "github.com/alibabacloud-go/tea-utils/v2/service"
 	"github.com/alibabacloud-go/tea/tea"
 	antchainutil "github.com/antchain-openapi-sdk-go/antchain-util/service"
+	"io"
 )
 
 // Description:
@@ -9712,6 +9713,78 @@ func (s *ContractPlatformApplication) SetPlatformId(v string) *ContractPlatformA
 	return s
 }
 
+// 线下实名认证授权材料
+type SilentAuthFile struct {
+	// 所属账号id，即个人账号id或机构账号id。如不传，则默认属于对接平台
+	// example:
+	//
+	// 1780544516612
+	AccountId *string `json:"account_id,omitempty" xml:"account_id,omitempty" require:"true"`
+	// 先计算文件md5值，在对该md5值进行base64编码
+	// example:
+	//
+	// eGMHwA4TWnbg6PYKMxreUQ==
+	ContentMd5 *string `json:"content_md5,omitempty" xml:"content_md5,omitempty" require:"true"`
+	// 目标文件的MIME类型
+	// example:
+	//
+	// application/octet-stream
+	ContentType *string `json:"content_type,omitempty" xml:"content_type,omitempty" require:"true"`
+	// 是否需要转成pdf，如果模板文件为.doc/.docx 传true，为pdf传false
+	// example:
+	//
+	// false
+	Convert2Pdf *bool `json:"convert_2_pdf,omitempty" xml:"convert_2_pdf,omitempty" require:"true"`
+	// 文件大小，单位byte
+	// example:
+	//
+	// 2542635
+	FileSize *int64 `json:"file_size,omitempty" xml:"file_size,omitempty" require:"true"`
+	// 文件名称（必须带上文件扩展名，不然会导致后续发起流程校验过不去 示例：合同.pdf ）
+	// example:
+	//
+	// 附件.pdf
+	FileName *string `json:"file_name,omitempty" xml:"file_name,omitempty" require:"true"`
+}
+
+func (s SilentAuthFile) String() string {
+	return tea.Prettify(s)
+}
+
+func (s SilentAuthFile) GoString() string {
+	return s.String()
+}
+
+func (s *SilentAuthFile) SetAccountId(v string) *SilentAuthFile {
+	s.AccountId = &v
+	return s
+}
+
+func (s *SilentAuthFile) SetContentMd5(v string) *SilentAuthFile {
+	s.ContentMd5 = &v
+	return s
+}
+
+func (s *SilentAuthFile) SetContentType(v string) *SilentAuthFile {
+	s.ContentType = &v
+	return s
+}
+
+func (s *SilentAuthFile) SetConvert2Pdf(v bool) *SilentAuthFile {
+	s.Convert2Pdf = &v
+	return s
+}
+
+func (s *SilentAuthFile) SetFileSize(v int64) *SilentAuthFile {
+	s.FileSize = &v
+	return s
+}
+
+func (s *SilentAuthFile) SetFileName(v string) *SilentAuthFile {
+	s.FileName = &v
+	return s
+}
+
 // 融资租赁用户侧还款条目
 type LeaseRentalInfo struct {
 	// 租期编号
@@ -12191,6 +12264,38 @@ func (s *JudicialMediationBaseParamInfo) SetMediationTotalAmount(v string) *Judi
 
 func (s *JudicialMediationBaseParamInfo) SetMinAmount(v string) *JudicialMediationBaseParamInfo {
 	s.MinAmount = &v
+	return s
+}
+
+// 键值对
+type XNameValuePair struct {
+	// 键名
+	// example:
+	//
+	// key
+	Name *string `json:"name,omitempty" xml:"name,omitempty" require:"true"`
+	// 键值
+	// example:
+	//
+	// value
+	Value *string `json:"value,omitempty" xml:"value,omitempty" require:"true"`
+}
+
+func (s XNameValuePair) String() string {
+	return tea.Prettify(s)
+}
+
+func (s XNameValuePair) GoString() string {
+	return s.String()
+}
+
+func (s *XNameValuePair) SetName(v string) *XNameValuePair {
+	s.Name = &v
+	return s
+}
+
+func (s *XNameValuePair) SetValue(v string) *XNameValuePair {
+	s.Value = &v
 	return s
 }
 
@@ -54611,6 +54716,2289 @@ func (s *QueryContractCompanyfourmetacheckResponse) SetMessage(v string) *QueryC
 	return s
 }
 
+type CreateAuthRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 机构账号ID，ATO 路径可不传（由来源商户建号解析）
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty" require:"true"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty" require:"true"`
+	// 法定代表人姓名，RSA解密后明文传入
+	LegalPerson *string `json:"legal_person,omitempty" xml:"legal_person,omitempty"`
+	// 法定代表人证件号，RSA解密后明文传入
+	LegalPersonId *string `json:"legal_person_id,omitempty" xml:"legal_person_id,omitempty"`
+	// 授权方式：ONLINE、OFFLINE
+	AuthorizedWay *string `json:"authorized_way,omitempty" xml:"authorized_way,omitempty" require:"true"`
+	// 签署完成跳转地址，仅 ONLINE 生效
+	ReturnUrl *string `json:"return_url,omitempty" xml:"return_url,omitempty"`
+	// 经办人实名流程ID，OFFLINE 时必填
+	UserFlowid *string `json:"user_flowid,omitempty" xml:"user_flowid,omitempty"`
+	// 来源租户ID，ATO 路径必填，TWC 直连留空
+	SrcTenantId *string `json:"src_tenant_id,omitempty" xml:"src_tenant_id,omitempty"`
+	// 来源商户统一社会信用代码，ATO 路径必填，TWC 直连留空
+	SrcMerchantId *string `json:"src_merchant_id,omitempty" xml:"src_merchant_id,omitempty"`
+}
+
+func (s CreateAuthRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CreateAuthRequest) GoString() string {
+	return s.String()
+}
+
+func (s *CreateAuthRequest) SetAuthToken(v string) *CreateAuthRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetProductInstanceId(v string) *CreateAuthRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetOrganizationId(v string) *CreateAuthRequest {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetName(v string) *CreateAuthRequest {
+	s.Name = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetIdNumber(v string) *CreateAuthRequest {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetLegalPerson(v string) *CreateAuthRequest {
+	s.LegalPerson = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetLegalPersonId(v string) *CreateAuthRequest {
+	s.LegalPersonId = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetAuthorizedWay(v string) *CreateAuthRequest {
+	s.AuthorizedWay = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetReturnUrl(v string) *CreateAuthRequest {
+	s.ReturnUrl = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetUserFlowid(v string) *CreateAuthRequest {
+	s.UserFlowid = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetSrcTenantId(v string) *CreateAuthRequest {
+	s.SrcTenantId = &v
+	return s
+}
+
+func (s *CreateAuthRequest) SetSrcMerchantId(v string) *CreateAuthRequest {
+	s.SrcMerchantId = &v
+	return s
+}
+
+type CreateAuthResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 授权流程ID
+	AuthId *string `json:"auth_id,omitempty" xml:"auth_id,omitempty"`
+	// 授权方式
+	AuthorizedWay *string `json:"authorized_way,omitempty" xml:"authorized_way,omitempty"`
+	// 签署链接，仅 ONLINE 返回
+	SignUrl *string `json:"sign_url,omitempty" xml:"sign_url,omitempty"`
+	// 授权资料下载地址，仅 OFFLINE 返回
+	FileUrl *string `json:"file_url,omitempty" xml:"file_url,omitempty"`
+}
+
+func (s CreateAuthResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CreateAuthResponse) GoString() string {
+	return s.String()
+}
+
+func (s *CreateAuthResponse) SetReqMsgId(v string) *CreateAuthResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *CreateAuthResponse) SetResultCode(v string) *CreateAuthResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *CreateAuthResponse) SetResultMsg(v string) *CreateAuthResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *CreateAuthResponse) SetAuthId(v string) *CreateAuthResponse {
+	s.AuthId = &v
+	return s
+}
+
+func (s *CreateAuthResponse) SetAuthorizedWay(v string) *CreateAuthResponse {
+	s.AuthorizedWay = &v
+	return s
+}
+
+func (s *CreateAuthResponse) SetSignUrl(v string) *CreateAuthResponse {
+	s.SignUrl = &v
+	return s
+}
+
+func (s *CreateAuthResponse) SetFileUrl(v string) *CreateAuthResponse {
+	s.FileUrl = &v
+	return s
+}
+
+type QueryAuthRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 授权流程ID
+	AuthId *string `json:"auth_id,omitempty" xml:"auth_id,omitempty"`
+	// 机构账号ID，auth_id 为空时必传
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty"`
+	// 法定代表人姓名
+	LegalPerson *string `json:"legal_person,omitempty" xml:"legal_person,omitempty"`
+	// 法定代表人证件号
+	LegalPersonId *string `json:"legal_person_id,omitempty" xml:"legal_person_id,omitempty"`
+	// 来源租户ID，ATO 路径必填
+	SrcTenantId *string `json:"src_tenant_id,omitempty" xml:"src_tenant_id,omitempty"`
+	// 来源商户统一社会信用代码，ATO 路径必填
+	SrcMerchantId *string `json:"src_merchant_id,omitempty" xml:"src_merchant_id,omitempty"`
+}
+
+func (s QueryAuthRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryAuthRequest) GoString() string {
+	return s.String()
+}
+
+func (s *QueryAuthRequest) SetAuthToken(v string) *QueryAuthRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *QueryAuthRequest) SetProductInstanceId(v string) *QueryAuthRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *QueryAuthRequest) SetAuthId(v string) *QueryAuthRequest {
+	s.AuthId = &v
+	return s
+}
+
+func (s *QueryAuthRequest) SetOrganizationId(v string) *QueryAuthRequest {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *QueryAuthRequest) SetName(v string) *QueryAuthRequest {
+	s.Name = &v
+	return s
+}
+
+func (s *QueryAuthRequest) SetIdNumber(v string) *QueryAuthRequest {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *QueryAuthRequest) SetLegalPerson(v string) *QueryAuthRequest {
+	s.LegalPerson = &v
+	return s
+}
+
+func (s *QueryAuthRequest) SetLegalPersonId(v string) *QueryAuthRequest {
+	s.LegalPersonId = &v
+	return s
+}
+
+func (s *QueryAuthRequest) SetSrcTenantId(v string) *QueryAuthRequest {
+	s.SrcTenantId = &v
+	return s
+}
+
+func (s *QueryAuthRequest) SetSrcMerchantId(v string) *QueryAuthRequest {
+	s.SrcMerchantId = &v
+	return s
+}
+
+type QueryAuthResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 机构账号ID
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty"`
+	// 授权状态：1 进行中、2 成功、3 失败、4 取消
+	Status *int64 `json:"status,omitempty" xml:"status,omitempty"`
+	// 失败原因，status 为 3 时返回
+	FailReason *string `json:"fail_reason,omitempty" xml:"fail_reason,omitempty"`
+	// 授权生效时间，格式 yyyyMMdd
+	ValidStartTime *string `json:"valid_start_time,omitempty" xml:"valid_start_time,omitempty"`
+	// 授权失效时间，格式 yyyyMMdd
+	ValidEndTime *string `json:"valid_end_time,omitempty" xml:"valid_end_time,omitempty"`
+	// 授权书下载链接，仅成功时返回
+	AuthDownloadUrl *string `json:"auth_download_url,omitempty" xml:"auth_download_url,omitempty"`
+}
+
+func (s QueryAuthResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryAuthResponse) GoString() string {
+	return s.String()
+}
+
+func (s *QueryAuthResponse) SetReqMsgId(v string) *QueryAuthResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *QueryAuthResponse) SetResultCode(v string) *QueryAuthResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *QueryAuthResponse) SetResultMsg(v string) *QueryAuthResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *QueryAuthResponse) SetOrganizationId(v string) *QueryAuthResponse {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *QueryAuthResponse) SetName(v string) *QueryAuthResponse {
+	s.Name = &v
+	return s
+}
+
+func (s *QueryAuthResponse) SetIdNumber(v string) *QueryAuthResponse {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *QueryAuthResponse) SetStatus(v int64) *QueryAuthResponse {
+	s.Status = &v
+	return s
+}
+
+func (s *QueryAuthResponse) SetFailReason(v string) *QueryAuthResponse {
+	s.FailReason = &v
+	return s
+}
+
+func (s *QueryAuthResponse) SetValidStartTime(v string) *QueryAuthResponse {
+	s.ValidStartTime = &v
+	return s
+}
+
+func (s *QueryAuthResponse) SetValidEndTime(v string) *QueryAuthResponse {
+	s.ValidEndTime = &v
+	return s
+}
+
+func (s *QueryAuthResponse) SetAuthDownloadUrl(v string) *QueryAuthResponse {
+	s.AuthDownloadUrl = &v
+	return s
+}
+
+type InitRealnameRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 机构账号ID
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty" require:"true"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty" require:"true"`
+	// 法定代表人姓名
+	LegalPerson *string `json:"legal_person,omitempty" xml:"legal_person,omitempty"`
+	// 法定代表人证件号
+	LegalPersonId *string `json:"legal_person_id,omitempty" xml:"legal_person_id,omitempty"`
+	// 来源租户ID，ATO 路径必填
+	SrcTenantId *string `json:"src_tenant_id,omitempty" xml:"src_tenant_id,omitempty"`
+	// 来源商户统一社会信用代码，ATO 路径必填
+	SrcMerchantId *string `json:"src_merchant_id,omitempty" xml:"src_merchant_id,omitempty"`
+}
+
+func (s InitRealnameRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s InitRealnameRequest) GoString() string {
+	return s.String()
+}
+
+func (s *InitRealnameRequest) SetAuthToken(v string) *InitRealnameRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *InitRealnameRequest) SetProductInstanceId(v string) *InitRealnameRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *InitRealnameRequest) SetOrganizationId(v string) *InitRealnameRequest {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *InitRealnameRequest) SetName(v string) *InitRealnameRequest {
+	s.Name = &v
+	return s
+}
+
+func (s *InitRealnameRequest) SetIdNumber(v string) *InitRealnameRequest {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *InitRealnameRequest) SetLegalPerson(v string) *InitRealnameRequest {
+	s.LegalPerson = &v
+	return s
+}
+
+func (s *InitRealnameRequest) SetLegalPersonId(v string) *InitRealnameRequest {
+	s.LegalPersonId = &v
+	return s
+}
+
+func (s *InitRealnameRequest) SetSrcTenantId(v string) *InitRealnameRequest {
+	s.SrcTenantId = &v
+	return s
+}
+
+func (s *InitRealnameRequest) SetSrcMerchantId(v string) *InitRealnameRequest {
+	s.SrcMerchantId = &v
+	return s
+}
+
+type InitRealnameResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 实名认证流程ID
+	FlowId *string `json:"flow_id,omitempty" xml:"flow_id,omitempty"`
+	// 支付宝刷脸链接，23小时内有效
+	OriginalUrl *string `json:"original_url,omitempty" xml:"original_url,omitempty"`
+	// 链接失效时间，毫秒时间戳
+	Expire *int64 `json:"expire,omitempty" xml:"expire,omitempty"`
+}
+
+func (s InitRealnameResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s InitRealnameResponse) GoString() string {
+	return s.String()
+}
+
+func (s *InitRealnameResponse) SetReqMsgId(v string) *InitRealnameResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *InitRealnameResponse) SetResultCode(v string) *InitRealnameResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *InitRealnameResponse) SetResultMsg(v string) *InitRealnameResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *InitRealnameResponse) SetFlowId(v string) *InitRealnameResponse {
+	s.FlowId = &v
+	return s
+}
+
+func (s *InitRealnameResponse) SetOriginalUrl(v string) *InitRealnameResponse {
+	s.OriginalUrl = &v
+	return s
+}
+
+func (s *InitRealnameResponse) SetExpire(v int64) *InitRealnameResponse {
+	s.Expire = &v
+	return s
+}
+
+type QueryRealnameRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 实名认证流程ID
+	FlowId *string `json:"flow_id,omitempty" xml:"flow_id,omitempty" require:"true"`
+	// 来源租户ID，归属校验
+	SrcTenantId *string `json:"src_tenant_id,omitempty" xml:"src_tenant_id,omitempty"`
+	// 来源商户统一社会信用代码，归属校验
+	SrcMerchantId *string `json:"src_merchant_id,omitempty" xml:"src_merchant_id,omitempty"`
+}
+
+func (s QueryRealnameRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryRealnameRequest) GoString() string {
+	return s.String()
+}
+
+func (s *QueryRealnameRequest) SetAuthToken(v string) *QueryRealnameRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *QueryRealnameRequest) SetProductInstanceId(v string) *QueryRealnameRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *QueryRealnameRequest) SetFlowId(v string) *QueryRealnameRequest {
+	s.FlowId = &v
+	return s
+}
+
+func (s *QueryRealnameRequest) SetSrcTenantId(v string) *QueryRealnameRequest {
+	s.SrcTenantId = &v
+	return s
+}
+
+func (s *QueryRealnameRequest) SetSrcMerchantId(v string) *QueryRealnameRequest {
+	s.SrcMerchantId = &v
+	return s
+}
+
+type QueryRealnameResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 认证状态：INIT、ING、SUCCESS、FAIL
+	Status *string `json:"status,omitempty" xml:"status,omitempty"`
+	// 失败原因，FAIL 时返回
+	FailReason *string `json:"fail_reason,omitempty" xml:"fail_reason,omitempty"`
+	// 认证方式
+	AuthType *string `json:"auth_type,omitempty" xml:"auth_type,omitempty"`
+	// 流程完成时间，30分钟窗口起点
+	EndTime *string `json:"end_time,omitempty" xml:"end_time,omitempty"`
+}
+
+func (s QueryRealnameResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryRealnameResponse) GoString() string {
+	return s.String()
+}
+
+func (s *QueryRealnameResponse) SetReqMsgId(v string) *QueryRealnameResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *QueryRealnameResponse) SetResultCode(v string) *QueryRealnameResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *QueryRealnameResponse) SetResultMsg(v string) *QueryRealnameResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *QueryRealnameResponse) SetStatus(v string) *QueryRealnameResponse {
+	s.Status = &v
+	return s
+}
+
+func (s *QueryRealnameResponse) SetFailReason(v string) *QueryRealnameResponse {
+	s.FailReason = &v
+	return s
+}
+
+func (s *QueryRealnameResponse) SetAuthType(v string) *QueryRealnameResponse {
+	s.AuthType = &v
+	return s
+}
+
+func (s *QueryRealnameResponse) SetEndTime(v string) *QueryRealnameResponse {
+	s.EndTime = &v
+	return s
+}
+
+type UploadFileRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 文件名称，必须带真实扩展名
+	FileName *string `json:"file_name,omitempty" xml:"file_name,omitempty" require:"true"`
+	// 文件大小，单位 byte，不超过 20MB
+	FileSize *int64 `json:"file_size,omitempty" xml:"file_size,omitempty" require:"true"`
+	// 文件 MD5 的 base64 编码
+	ContentMd5 *string `json:"content_md5,omitempty" xml:"content_md5,omitempty" require:"true"`
+	// 文件 MIME 类型
+	ContentType *string `json:"content_type,omitempty" xml:"content_type,omitempty" require:"true"`
+	// 是否转 PDF，默认 false
+	Convert2Pdf *bool `json:"convert2_pdf,omitempty" xml:"convert2_pdf,omitempty"`
+	// 来源租户ID
+	SrcTenantId *string `json:"src_tenant_id,omitempty" xml:"src_tenant_id,omitempty"`
+	// 来源商户统一社会信用代码
+	SrcMerchantId *string `json:"src_merchant_id,omitempty" xml:"src_merchant_id,omitempty"`
+}
+
+func (s UploadFileRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s UploadFileRequest) GoString() string {
+	return s.String()
+}
+
+func (s *UploadFileRequest) SetAuthToken(v string) *UploadFileRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *UploadFileRequest) SetProductInstanceId(v string) *UploadFileRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *UploadFileRequest) SetFileName(v string) *UploadFileRequest {
+	s.FileName = &v
+	return s
+}
+
+func (s *UploadFileRequest) SetFileSize(v int64) *UploadFileRequest {
+	s.FileSize = &v
+	return s
+}
+
+func (s *UploadFileRequest) SetContentMd5(v string) *UploadFileRequest {
+	s.ContentMd5 = &v
+	return s
+}
+
+func (s *UploadFileRequest) SetContentType(v string) *UploadFileRequest {
+	s.ContentType = &v
+	return s
+}
+
+func (s *UploadFileRequest) SetConvert2Pdf(v bool) *UploadFileRequest {
+	s.Convert2Pdf = &v
+	return s
+}
+
+func (s *UploadFileRequest) SetSrcTenantId(v string) *UploadFileRequest {
+	s.SrcTenantId = &v
+	return s
+}
+
+func (s *UploadFileRequest) SetSrcMerchantId(v string) *UploadFileRequest {
+	s.SrcMerchantId = &v
+	return s
+}
+
+type UploadFileResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 文件ID
+	FileId *string `json:"file_id,omitempty" xml:"file_id,omitempty"`
+	// 上传地址，60分钟内有效
+	UploadUrl *string `json:"upload_url,omitempty" xml:"upload_url,omitempty"`
+}
+
+func (s UploadFileResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s UploadFileResponse) GoString() string {
+	return s.String()
+}
+
+func (s *UploadFileResponse) SetReqMsgId(v string) *UploadFileResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *UploadFileResponse) SetResultCode(v string) *UploadFileResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *UploadFileResponse) SetResultMsg(v string) *UploadFileResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *UploadFileResponse) SetFileId(v string) *UploadFileResponse {
+	s.FileId = &v
+	return s
+}
+
+func (s *UploadFileResponse) SetUploadUrl(v string) *UploadFileResponse {
+	s.UploadUrl = &v
+	return s
+}
+
+type CommitFileRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 授权流程ID
+	AuthId *string `json:"auth_id,omitempty" xml:"auth_id,omitempty" require:"true"`
+	// 授权书文件ID
+	FileId *string `json:"file_id,omitempty" xml:"file_id,omitempty" require:"true"`
+	// 电子认证服务协议文件ID，拆分模式必填
+	CaAgreementFileId *string `json:"ca_agreement_file_id,omitempty" xml:"ca_agreement_file_id,omitempty"`
+	// 来源租户ID，归属校验
+	SrcTenantId *string `json:"src_tenant_id,omitempty" xml:"src_tenant_id,omitempty"`
+	// 来源商户，归属校验
+	SrcMerchantId *string `json:"src_merchant_id,omitempty" xml:"src_merchant_id,omitempty"`
+}
+
+func (s CommitFileRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CommitFileRequest) GoString() string {
+	return s.String()
+}
+
+func (s *CommitFileRequest) SetAuthToken(v string) *CommitFileRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *CommitFileRequest) SetProductInstanceId(v string) *CommitFileRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *CommitFileRequest) SetAuthId(v string) *CommitFileRequest {
+	s.AuthId = &v
+	return s
+}
+
+func (s *CommitFileRequest) SetFileId(v string) *CommitFileRequest {
+	s.FileId = &v
+	return s
+}
+
+func (s *CommitFileRequest) SetCaAgreementFileId(v string) *CommitFileRequest {
+	s.CaAgreementFileId = &v
+	return s
+}
+
+func (s *CommitFileRequest) SetSrcTenantId(v string) *CommitFileRequest {
+	s.SrcTenantId = &v
+	return s
+}
+
+func (s *CommitFileRequest) SetSrcMerchantId(v string) *CommitFileRequest {
+	s.SrcMerchantId = &v
+	return s
+}
+
+type CommitFileResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 提交结果
+	ReceiveResult *bool `json:"receive_result,omitempty" xml:"receive_result,omitempty"`
+}
+
+func (s CommitFileResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CommitFileResponse) GoString() string {
+	return s.String()
+}
+
+func (s *CommitFileResponse) SetReqMsgId(v string) *CommitFileResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *CommitFileResponse) SetResultCode(v string) *CommitFileResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *CommitFileResponse) SetResultMsg(v string) *CommitFileResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *CommitFileResponse) SetReceiveResult(v bool) *CommitFileResponse {
+	s.ReceiveResult = &v
+	return s
+}
+
+type QueryCaRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 机构账号ID
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty" require:"true"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty" require:"true"`
+	// 法定代表人姓名
+	LegalPerson *string `json:"legal_person,omitempty" xml:"legal_person,omitempty"`
+	// 法定代表人证件号
+	LegalPersonId *string `json:"legal_person_id,omitempty" xml:"legal_person_id,omitempty"`
+	// 来源租户ID
+	SrcTenantId *string `json:"src_tenant_id,omitempty" xml:"src_tenant_id,omitempty"`
+	// 来源商户统一社会信用代码
+	SrcMerchantId *string `json:"src_merchant_id,omitempty" xml:"src_merchant_id,omitempty"`
+}
+
+func (s QueryCaRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryCaRequest) GoString() string {
+	return s.String()
+}
+
+func (s *QueryCaRequest) SetAuthToken(v string) *QueryCaRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *QueryCaRequest) SetProductInstanceId(v string) *QueryCaRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *QueryCaRequest) SetOrganizationId(v string) *QueryCaRequest {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *QueryCaRequest) SetName(v string) *QueryCaRequest {
+	s.Name = &v
+	return s
+}
+
+func (s *QueryCaRequest) SetIdNumber(v string) *QueryCaRequest {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *QueryCaRequest) SetLegalPerson(v string) *QueryCaRequest {
+	s.LegalPerson = &v
+	return s
+}
+
+func (s *QueryCaRequest) SetLegalPersonId(v string) *QueryCaRequest {
+	s.LegalPersonId = &v
+	return s
+}
+
+func (s *QueryCaRequest) SetSrcTenantId(v string) *QueryCaRequest {
+	s.SrcTenantId = &v
+	return s
+}
+
+func (s *QueryCaRequest) SetSrcMerchantId(v string) *QueryCaRequest {
+	s.SrcMerchantId = &v
+	return s
+}
+
+type QueryCaResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 机构账号ID
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty"`
+	// 证书有效期开始时间
+	CertStartTime *string `json:"cert_start_time,omitempty" xml:"cert_start_time,omitempty"`
+	// 证书有效期结束时间
+	CertEndTime *string `json:"cert_end_time,omitempty" xml:"cert_end_time,omitempty"`
+	// 证书等级：BASIC、ADVANCED
+	CertLevel *string `json:"cert_level,omitempty" xml:"cert_level,omitempty"`
+}
+
+func (s QueryCaResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QueryCaResponse) GoString() string {
+	return s.String()
+}
+
+func (s *QueryCaResponse) SetReqMsgId(v string) *QueryCaResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *QueryCaResponse) SetResultCode(v string) *QueryCaResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *QueryCaResponse) SetResultMsg(v string) *QueryCaResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *QueryCaResponse) SetOrganizationId(v string) *QueryCaResponse {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *QueryCaResponse) SetIdNumber(v string) *QueryCaResponse {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *QueryCaResponse) SetName(v string) *QueryCaResponse {
+	s.Name = &v
+	return s
+}
+
+func (s *QueryCaResponse) SetCertStartTime(v string) *QueryCaResponse {
+	s.CertStartTime = &v
+	return s
+}
+
+func (s *QueryCaResponse) SetCertEndTime(v string) *QueryCaResponse {
+	s.CertEndTime = &v
+	return s
+}
+
+func (s *QueryCaResponse) SetCertLevel(v string) *QueryCaResponse {
+	s.CertLevel = &v
+	return s
+}
+
+type CreateAccountRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty" require:"true"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty" require:"true"`
+	// 法定代表人姓名
+	LegalPerson *string `json:"legal_person,omitempty" xml:"legal_person,omitempty" require:"true"`
+	// 法定代表人证件号
+	LegalPersonId *string `json:"legal_person_id,omitempty" xml:"legal_person_id,omitempty" require:"true"`
+	// 来源租户ID，ATO 固定租户
+	SrcTenantId *string `json:"src_tenant_id,omitempty" xml:"src_tenant_id,omitempty" require:"true"`
+	// 来源商户统一社会信用代码
+	SrcMerchantId *string `json:"src_merchant_id,omitempty" xml:"src_merchant_id,omitempty" require:"true"`
+}
+
+func (s CreateAccountRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CreateAccountRequest) GoString() string {
+	return s.String()
+}
+
+func (s *CreateAccountRequest) SetAuthToken(v string) *CreateAccountRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *CreateAccountRequest) SetProductInstanceId(v string) *CreateAccountRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *CreateAccountRequest) SetName(v string) *CreateAccountRequest {
+	s.Name = &v
+	return s
+}
+
+func (s *CreateAccountRequest) SetIdNumber(v string) *CreateAccountRequest {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *CreateAccountRequest) SetLegalPerson(v string) *CreateAccountRequest {
+	s.LegalPerson = &v
+	return s
+}
+
+func (s *CreateAccountRequest) SetLegalPersonId(v string) *CreateAccountRequest {
+	s.LegalPersonId = &v
+	return s
+}
+
+func (s *CreateAccountRequest) SetSrcTenantId(v string) *CreateAccountRequest {
+	s.SrcTenantId = &v
+	return s
+}
+
+func (s *CreateAccountRequest) SetSrcMerchantId(v string) *CreateAccountRequest {
+	s.SrcMerchantId = &v
+	return s
+}
+
+type CreateAccountResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 机构账号ID
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 经办人个人账号ID
+	TransactorAccountId *string `json:"transactor_account_id,omitempty" xml:"transactor_account_id,omitempty"`
+	// true 表示本次新建
+	Created *bool `json:"created,omitempty" xml:"created,omitempty"`
+}
+
+func (s CreateAccountResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CreateAccountResponse) GoString() string {
+	return s.String()
+}
+
+func (s *CreateAccountResponse) SetReqMsgId(v string) *CreateAccountResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *CreateAccountResponse) SetResultCode(v string) *CreateAccountResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *CreateAccountResponse) SetResultMsg(v string) *CreateAccountResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *CreateAccountResponse) SetOrganizationId(v string) *CreateAccountResponse {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *CreateAccountResponse) SetTransactorAccountId(v string) *CreateAccountResponse {
+	s.TransactorAccountId = &v
+	return s
+}
+
+func (s *CreateAccountResponse) SetCreated(v bool) *CreateAccountResponse {
+	s.Created = &v
+	return s
+}
+
+type CreateSilentauthAuthRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 机构账号ID，ATO 路径可不传（由来源商户建号解析）
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty" require:"true"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty" require:"true"`
+	// 法定代表人姓名，RSA加密传入
+	LegalPerson *string `json:"legal_person,omitempty" xml:"legal_person,omitempty"`
+	// 法定代表人证件号，RSA加密传入
+	LegalPersonId *string `json:"legal_person_id,omitempty" xml:"legal_person_id,omitempty"`
+	// 授权方式：ONLINE、OFFLINE
+	AuthorizedWay *string `json:"authorized_way,omitempty" xml:"authorized_way,omitempty" require:"true"`
+	// 签署完成跳转地址，仅 ONLINE 生效
+	ReturnUrl *string `json:"return_url,omitempty" xml:"return_url,omitempty"`
+	// 经办人实名流程ID，OFFLINE 时必填
+	UserFlowId *string `json:"user_flow_id,omitempty" xml:"user_flow_id,omitempty"`
+	// 经办人手机号,如果创建的账号没有预留手机号的话,则必填,如果预留了,可不填
+	Mobile *string `json:"mobile,omitempty" xml:"mobile,omitempty"`
+}
+
+func (s CreateSilentauthAuthRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CreateSilentauthAuthRequest) GoString() string {
+	return s.String()
+}
+
+func (s *CreateSilentauthAuthRequest) SetAuthToken(v string) *CreateSilentauthAuthRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthRequest) SetProductInstanceId(v string) *CreateSilentauthAuthRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthRequest) SetOrganizationId(v string) *CreateSilentauthAuthRequest {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthRequest) SetName(v string) *CreateSilentauthAuthRequest {
+	s.Name = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthRequest) SetIdNumber(v string) *CreateSilentauthAuthRequest {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthRequest) SetLegalPerson(v string) *CreateSilentauthAuthRequest {
+	s.LegalPerson = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthRequest) SetLegalPersonId(v string) *CreateSilentauthAuthRequest {
+	s.LegalPersonId = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthRequest) SetAuthorizedWay(v string) *CreateSilentauthAuthRequest {
+	s.AuthorizedWay = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthRequest) SetReturnUrl(v string) *CreateSilentauthAuthRequest {
+	s.ReturnUrl = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthRequest) SetUserFlowId(v string) *CreateSilentauthAuthRequest {
+	s.UserFlowId = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthRequest) SetMobile(v string) *CreateSilentauthAuthRequest {
+	s.Mobile = &v
+	return s
+}
+
+type CreateSilentauthAuthResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 授权流程ID
+	AuthId *string `json:"auth_id,omitempty" xml:"auth_id,omitempty"`
+	// 授权方式
+	AuthorizedWay *string `json:"authorized_way,omitempty" xml:"authorized_way,omitempty"`
+	// 签署链接，仅 ONLINE 返回
+	SignUrl *string `json:"sign_url,omitempty" xml:"sign_url,omitempty"`
+	// 授权资料下载地址，仅 OFFLINE 返回
+	FileUrl *string `json:"file_url,omitempty" xml:"file_url,omitempty"`
+	// 企业名
+	MerchantName *string `json:"merchant_name,omitempty" xml:"merchant_name,omitempty"`
+	// 企业统一社会信用代码
+	MerchantId *string `json:"merchant_id,omitempty" xml:"merchant_id,omitempty"`
+	// 机构号
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+}
+
+func (s CreateSilentauthAuthResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CreateSilentauthAuthResponse) GoString() string {
+	return s.String()
+}
+
+func (s *CreateSilentauthAuthResponse) SetReqMsgId(v string) *CreateSilentauthAuthResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthResponse) SetResultCode(v string) *CreateSilentauthAuthResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthResponse) SetResultMsg(v string) *CreateSilentauthAuthResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthResponse) SetAuthId(v string) *CreateSilentauthAuthResponse {
+	s.AuthId = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthResponse) SetAuthorizedWay(v string) *CreateSilentauthAuthResponse {
+	s.AuthorizedWay = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthResponse) SetSignUrl(v string) *CreateSilentauthAuthResponse {
+	s.SignUrl = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthResponse) SetFileUrl(v string) *CreateSilentauthAuthResponse {
+	s.FileUrl = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthResponse) SetMerchantName(v string) *CreateSilentauthAuthResponse {
+	s.MerchantName = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthResponse) SetMerchantId(v string) *CreateSilentauthAuthResponse {
+	s.MerchantId = &v
+	return s
+}
+
+func (s *CreateSilentauthAuthResponse) SetOrganizationId(v string) *CreateSilentauthAuthResponse {
+	s.OrganizationId = &v
+	return s
+}
+
+type QuerySilentauthAuthRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 授权流程ID
+	AuthId *string `json:"auth_id,omitempty" xml:"auth_id,omitempty" require:"true"`
+}
+
+func (s QuerySilentauthAuthRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QuerySilentauthAuthRequest) GoString() string {
+	return s.String()
+}
+
+func (s *QuerySilentauthAuthRequest) SetAuthToken(v string) *QuerySilentauthAuthRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *QuerySilentauthAuthRequest) SetProductInstanceId(v string) *QuerySilentauthAuthRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *QuerySilentauthAuthRequest) SetAuthId(v string) *QuerySilentauthAuthRequest {
+	s.AuthId = &v
+	return s
+}
+
+type QuerySilentauthAuthResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 企业名称
+	MerchantName *string `json:"merchant_name,omitempty" xml:"merchant_name,omitempty"`
+	// 统一社会信用代码
+	MerchantId *string `json:"merchant_id,omitempty" xml:"merchant_id,omitempty"`
+	// 授权状态：1 进行中、2 成功、3 失败、4 取消
+	Status *int64 `json:"status,omitempty" xml:"status,omitempty"`
+	// 失败原因，status 为 3 时返回
+	FailReason *string `json:"fail_reason,omitempty" xml:"fail_reason,omitempty"`
+	// 授权生效时间，格式 yyyyMMdd
+	StartTime *string `json:"start_time,omitempty" xml:"start_time,omitempty"`
+	// 授权失效时间，格式 yyyyMMdd
+	EndTime *string `json:"end_time,omitempty" xml:"end_time,omitempty"`
+}
+
+func (s QuerySilentauthAuthResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QuerySilentauthAuthResponse) GoString() string {
+	return s.String()
+}
+
+func (s *QuerySilentauthAuthResponse) SetReqMsgId(v string) *QuerySilentauthAuthResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *QuerySilentauthAuthResponse) SetResultCode(v string) *QuerySilentauthAuthResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *QuerySilentauthAuthResponse) SetResultMsg(v string) *QuerySilentauthAuthResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *QuerySilentauthAuthResponse) SetMerchantName(v string) *QuerySilentauthAuthResponse {
+	s.MerchantName = &v
+	return s
+}
+
+func (s *QuerySilentauthAuthResponse) SetMerchantId(v string) *QuerySilentauthAuthResponse {
+	s.MerchantId = &v
+	return s
+}
+
+func (s *QuerySilentauthAuthResponse) SetStatus(v int64) *QuerySilentauthAuthResponse {
+	s.Status = &v
+	return s
+}
+
+func (s *QuerySilentauthAuthResponse) SetFailReason(v string) *QuerySilentauthAuthResponse {
+	s.FailReason = &v
+	return s
+}
+
+func (s *QuerySilentauthAuthResponse) SetStartTime(v string) *QuerySilentauthAuthResponse {
+	s.StartTime = &v
+	return s
+}
+
+func (s *QuerySilentauthAuthResponse) SetEndTime(v string) *QuerySilentauthAuthResponse {
+	s.EndTime = &v
+	return s
+}
+
+type InitSilentauthRealnameRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 机构账号ID
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty" require:"true"`
+	// 经办人id
+	UserId *string `json:"user_id,omitempty" xml:"user_id,omitempty" require:"true"`
+}
+
+func (s InitSilentauthRealnameRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s InitSilentauthRealnameRequest) GoString() string {
+	return s.String()
+}
+
+func (s *InitSilentauthRealnameRequest) SetAuthToken(v string) *InitSilentauthRealnameRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *InitSilentauthRealnameRequest) SetProductInstanceId(v string) *InitSilentauthRealnameRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *InitSilentauthRealnameRequest) SetOrganizationId(v string) *InitSilentauthRealnameRequest {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *InitSilentauthRealnameRequest) SetUserId(v string) *InitSilentauthRealnameRequest {
+	s.UserId = &v
+	return s
+}
+
+type InitSilentauthRealnameResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 实名认证流程ID
+	UserFlowId *string `json:"user_flow_id,omitempty" xml:"user_flow_id,omitempty"`
+	// 支付宝刷脸链接，23小时内有效
+	OriginalUrl *string `json:"original_url,omitempty" xml:"original_url,omitempty"`
+	// 机构账号
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 经办人账号
+	UserId *string `json:"user_id,omitempty" xml:"user_id,omitempty"`
+}
+
+func (s InitSilentauthRealnameResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s InitSilentauthRealnameResponse) GoString() string {
+	return s.String()
+}
+
+func (s *InitSilentauthRealnameResponse) SetReqMsgId(v string) *InitSilentauthRealnameResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *InitSilentauthRealnameResponse) SetResultCode(v string) *InitSilentauthRealnameResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *InitSilentauthRealnameResponse) SetResultMsg(v string) *InitSilentauthRealnameResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *InitSilentauthRealnameResponse) SetUserFlowId(v string) *InitSilentauthRealnameResponse {
+	s.UserFlowId = &v
+	return s
+}
+
+func (s *InitSilentauthRealnameResponse) SetOriginalUrl(v string) *InitSilentauthRealnameResponse {
+	s.OriginalUrl = &v
+	return s
+}
+
+func (s *InitSilentauthRealnameResponse) SetOrganizationId(v string) *InitSilentauthRealnameResponse {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *InitSilentauthRealnameResponse) SetUserId(v string) *InitSilentauthRealnameResponse {
+	s.UserId = &v
+	return s
+}
+
+type QuerySilentauthRealnameRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 实名认证流程ID
+	UserFlowId *string `json:"user_flow_id,omitempty" xml:"user_flow_id,omitempty" require:"true"`
+}
+
+func (s QuerySilentauthRealnameRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QuerySilentauthRealnameRequest) GoString() string {
+	return s.String()
+}
+
+func (s *QuerySilentauthRealnameRequest) SetAuthToken(v string) *QuerySilentauthRealnameRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *QuerySilentauthRealnameRequest) SetProductInstanceId(v string) *QuerySilentauthRealnameRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *QuerySilentauthRealnameRequest) SetUserFlowId(v string) *QuerySilentauthRealnameRequest {
+	s.UserFlowId = &v
+	return s
+}
+
+type QuerySilentauthRealnameResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 认证状态：INIT、ING、SUCCESS、FAIL
+	Status *string `json:"status,omitempty" xml:"status,omitempty"`
+	// 失败原因，FAIL 时返回
+	FailReason *string `json:"fail_reason,omitempty" xml:"fail_reason,omitempty"`
+	// 流程完成时间，30分钟窗口起点
+	EndTime *string `json:"end_time,omitempty" xml:"end_time,omitempty"`
+}
+
+func (s QuerySilentauthRealnameResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QuerySilentauthRealnameResponse) GoString() string {
+	return s.String()
+}
+
+func (s *QuerySilentauthRealnameResponse) SetReqMsgId(v string) *QuerySilentauthRealnameResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *QuerySilentauthRealnameResponse) SetResultCode(v string) *QuerySilentauthRealnameResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *QuerySilentauthRealnameResponse) SetResultMsg(v string) *QuerySilentauthRealnameResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *QuerySilentauthRealnameResponse) SetStatus(v string) *QuerySilentauthRealnameResponse {
+	s.Status = &v
+	return s
+}
+
+func (s *QuerySilentauthRealnameResponse) SetFailReason(v string) *QuerySilentauthRealnameResponse {
+	s.FailReason = &v
+	return s
+}
+
+func (s *QuerySilentauthRealnameResponse) SetEndTime(v string) *QuerySilentauthRealnameResponse {
+	s.EndTime = &v
+	return s
+}
+
+type UploadSilentauthFileRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 文件名称，必须带真实扩展名
+	FileName *string `json:"file_name,omitempty" xml:"file_name,omitempty" require:"true"`
+	// 文件大小，单位 byte，不超过 20MB
+	FileSize *int64 `json:"file_size,omitempty" xml:"file_size,omitempty" require:"true"`
+	// 文件 MD5 的 base64 编码
+	ContentMd5 *string `json:"content_md5,omitempty" xml:"content_md5,omitempty" require:"true"`
+	// 文件 MIME 类型
+	ContentType *string `json:"content_type,omitempty" xml:"content_type,omitempty" require:"true"`
+	// 是否转 PDF，默认 false
+	Convert2Pdf *bool `json:"convert2_pdf,omitempty" xml:"convert2_pdf,omitempty"`
+}
+
+func (s UploadSilentauthFileRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s UploadSilentauthFileRequest) GoString() string {
+	return s.String()
+}
+
+func (s *UploadSilentauthFileRequest) SetAuthToken(v string) *UploadSilentauthFileRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *UploadSilentauthFileRequest) SetProductInstanceId(v string) *UploadSilentauthFileRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *UploadSilentauthFileRequest) SetFileName(v string) *UploadSilentauthFileRequest {
+	s.FileName = &v
+	return s
+}
+
+func (s *UploadSilentauthFileRequest) SetFileSize(v int64) *UploadSilentauthFileRequest {
+	s.FileSize = &v
+	return s
+}
+
+func (s *UploadSilentauthFileRequest) SetContentMd5(v string) *UploadSilentauthFileRequest {
+	s.ContentMd5 = &v
+	return s
+}
+
+func (s *UploadSilentauthFileRequest) SetContentType(v string) *UploadSilentauthFileRequest {
+	s.ContentType = &v
+	return s
+}
+
+func (s *UploadSilentauthFileRequest) SetConvert2Pdf(v bool) *UploadSilentauthFileRequest {
+	s.Convert2Pdf = &v
+	return s
+}
+
+type UploadSilentauthFileResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 文件ID
+	FileId *string `json:"file_id,omitempty" xml:"file_id,omitempty"`
+	// 上传地址，60分钟内有效
+	UploadUrl *string `json:"upload_url,omitempty" xml:"upload_url,omitempty"`
+}
+
+func (s UploadSilentauthFileResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s UploadSilentauthFileResponse) GoString() string {
+	return s.String()
+}
+
+func (s *UploadSilentauthFileResponse) SetReqMsgId(v string) *UploadSilentauthFileResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *UploadSilentauthFileResponse) SetResultCode(v string) *UploadSilentauthFileResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *UploadSilentauthFileResponse) SetResultMsg(v string) *UploadSilentauthFileResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *UploadSilentauthFileResponse) SetFileId(v string) *UploadSilentauthFileResponse {
+	s.FileId = &v
+	return s
+}
+
+func (s *UploadSilentauthFileResponse) SetUploadUrl(v string) *UploadSilentauthFileResponse {
+	s.UploadUrl = &v
+	return s
+}
+
+type CommitSilentauthFileRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 授权流程ID
+	AuthId *string `json:"auth_id,omitempty" xml:"auth_id,omitempty" require:"true"`
+	// 授权文件id
+	AuthFileId *string `json:"auth_file_id,omitempty" xml:"auth_file_id,omitempty" require:"true"`
+}
+
+func (s CommitSilentauthFileRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CommitSilentauthFileRequest) GoString() string {
+	return s.String()
+}
+
+func (s *CommitSilentauthFileRequest) SetAuthToken(v string) *CommitSilentauthFileRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *CommitSilentauthFileRequest) SetProductInstanceId(v string) *CommitSilentauthFileRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *CommitSilentauthFileRequest) SetAuthId(v string) *CommitSilentauthFileRequest {
+	s.AuthId = &v
+	return s
+}
+
+func (s *CommitSilentauthFileRequest) SetAuthFileId(v string) *CommitSilentauthFileRequest {
+	s.AuthFileId = &v
+	return s
+}
+
+type CommitSilentauthFileResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 提交结果
+	ReceiveResult *bool `json:"receive_result,omitempty" xml:"receive_result,omitempty"`
+}
+
+func (s CommitSilentauthFileResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CommitSilentauthFileResponse) GoString() string {
+	return s.String()
+}
+
+func (s *CommitSilentauthFileResponse) SetReqMsgId(v string) *CommitSilentauthFileResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *CommitSilentauthFileResponse) SetResultCode(v string) *CommitSilentauthFileResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *CommitSilentauthFileResponse) SetResultMsg(v string) *CommitSilentauthFileResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *CommitSilentauthFileResponse) SetReceiveResult(v bool) *CommitSilentauthFileResponse {
+	s.ReceiveResult = &v
+	return s
+}
+
+type QuerySilentauthCaRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 机构账号ID
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 机构名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty" require:"true"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty" require:"true"`
+	// 法定代表人姓名
+	LegalPerson *string `json:"legal_person,omitempty" xml:"legal_person,omitempty"`
+	// 法定代表人证件号
+	LegalPersonId *string `json:"legal_person_id,omitempty" xml:"legal_person_id,omitempty"`
+}
+
+func (s QuerySilentauthCaRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QuerySilentauthCaRequest) GoString() string {
+	return s.String()
+}
+
+func (s *QuerySilentauthCaRequest) SetAuthToken(v string) *QuerySilentauthCaRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *QuerySilentauthCaRequest) SetProductInstanceId(v string) *QuerySilentauthCaRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *QuerySilentauthCaRequest) SetOrganizationId(v string) *QuerySilentauthCaRequest {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *QuerySilentauthCaRequest) SetName(v string) *QuerySilentauthCaRequest {
+	s.Name = &v
+	return s
+}
+
+func (s *QuerySilentauthCaRequest) SetIdNumber(v string) *QuerySilentauthCaRequest {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *QuerySilentauthCaRequest) SetLegalPerson(v string) *QuerySilentauthCaRequest {
+	s.LegalPerson = &v
+	return s
+}
+
+func (s *QuerySilentauthCaRequest) SetLegalPersonId(v string) *QuerySilentauthCaRequest {
+	s.LegalPersonId = &v
+	return s
+}
+
+type QuerySilentauthCaResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 机构账号ID
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty"`
+	// 证书有效期开始时间
+	StartTime *string `json:"start_time,omitempty" xml:"start_time,omitempty"`
+	// 证书有效期结束时间
+	EndTime *string `json:"end_time,omitempty" xml:"end_time,omitempty"`
+}
+
+func (s QuerySilentauthCaResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s QuerySilentauthCaResponse) GoString() string {
+	return s.String()
+}
+
+func (s *QuerySilentauthCaResponse) SetReqMsgId(v string) *QuerySilentauthCaResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *QuerySilentauthCaResponse) SetResultCode(v string) *QuerySilentauthCaResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *QuerySilentauthCaResponse) SetResultMsg(v string) *QuerySilentauthCaResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *QuerySilentauthCaResponse) SetOrganizationId(v string) *QuerySilentauthCaResponse {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *QuerySilentauthCaResponse) SetIdNumber(v string) *QuerySilentauthCaResponse {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *QuerySilentauthCaResponse) SetName(v string) *QuerySilentauthCaResponse {
+	s.Name = &v
+	return s
+}
+
+func (s *QuerySilentauthCaResponse) SetStartTime(v string) *QuerySilentauthCaResponse {
+	s.StartTime = &v
+	return s
+}
+
+func (s *QuerySilentauthCaResponse) SetEndTime(v string) *QuerySilentauthCaResponse {
+	s.EndTime = &v
+	return s
+}
+
+type CreateSilentauthAccountRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty" require:"true"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty" require:"true"`
+	// 法定代表人姓名
+	LegalPerson *string `json:"legal_person,omitempty" xml:"legal_person,omitempty" require:"true"`
+	// 法定代表人证件号
+	LegalPersonId *string `json:"legal_person_id,omitempty" xml:"legal_person_id,omitempty" require:"true"`
+	// 来源租户ID，ATO 固定租户
+	SrcTenantId *string `json:"src_tenant_id,omitempty" xml:"src_tenant_id,omitempty" require:"true"`
+	// 来源商户统一社会信用代码
+	SrcMerchantId *string `json:"src_merchant_id,omitempty" xml:"src_merchant_id,omitempty" require:"true"`
+}
+
+func (s CreateSilentauthAccountRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CreateSilentauthAccountRequest) GoString() string {
+	return s.String()
+}
+
+func (s *CreateSilentauthAccountRequest) SetAuthToken(v string) *CreateSilentauthAccountRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountRequest) SetProductInstanceId(v string) *CreateSilentauthAccountRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountRequest) SetName(v string) *CreateSilentauthAccountRequest {
+	s.Name = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountRequest) SetIdNumber(v string) *CreateSilentauthAccountRequest {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountRequest) SetLegalPerson(v string) *CreateSilentauthAccountRequest {
+	s.LegalPerson = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountRequest) SetLegalPersonId(v string) *CreateSilentauthAccountRequest {
+	s.LegalPersonId = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountRequest) SetSrcTenantId(v string) *CreateSilentauthAccountRequest {
+	s.SrcTenantId = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountRequest) SetSrcMerchantId(v string) *CreateSilentauthAccountRequest {
+	s.SrcMerchantId = &v
+	return s
+}
+
+type CreateSilentauthAccountResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 机构账号ID
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 经办人个人账号ID
+	TransactorAccountId *string `json:"transactor_account_id,omitempty" xml:"transactor_account_id,omitempty"`
+	// true 表示本次新建
+	Created *bool `json:"created,omitempty" xml:"created,omitempty"`
+}
+
+func (s CreateSilentauthAccountResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CreateSilentauthAccountResponse) GoString() string {
+	return s.String()
+}
+
+func (s *CreateSilentauthAccountResponse) SetReqMsgId(v string) *CreateSilentauthAccountResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountResponse) SetResultCode(v string) *CreateSilentauthAccountResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountResponse) SetResultMsg(v string) *CreateSilentauthAccountResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountResponse) SetOrganizationId(v string) *CreateSilentauthAccountResponse {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountResponse) SetTransactorAccountId(v string) *CreateSilentauthAccountResponse {
+	s.TransactorAccountId = &v
+	return s
+}
+
+func (s *CreateSilentauthAccountResponse) SetCreated(v bool) *CreateSilentauthAccountResponse {
+	s.Created = &v
+	return s
+}
+
+type RecordquerySilentauthAuthRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// 企业名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty"`
+	// 统一社会信用代码
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty"`
+	// 法定代表人姓名（ATO已解密明文传入）
+	LegalPerson *string `json:"legal_person,omitempty" xml:"legal_person,omitempty"`
+	// 法定代表人证件号（ATO已解密明文传入）
+	LegalPersonId *string `json:"legal_person_id,omitempty" xml:"legal_person_id,omitempty"`
+	// 企业账号，twc直连商户必传
+	OrganizationId *string `json:"organization_id,omitempty" xml:"organization_id,omitempty"`
+	// 授权id
+	AuthId *string `json:"auth_id,omitempty" xml:"auth_id,omitempty"`
+}
+
+func (s RecordquerySilentauthAuthRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s RecordquerySilentauthAuthRequest) GoString() string {
+	return s.String()
+}
+
+func (s *RecordquerySilentauthAuthRequest) SetAuthToken(v string) *RecordquerySilentauthAuthRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthRequest) SetProductInstanceId(v string) *RecordquerySilentauthAuthRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthRequest) SetName(v string) *RecordquerySilentauthAuthRequest {
+	s.Name = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthRequest) SetIdNumber(v string) *RecordquerySilentauthAuthRequest {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthRequest) SetLegalPerson(v string) *RecordquerySilentauthAuthRequest {
+	s.LegalPerson = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthRequest) SetLegalPersonId(v string) *RecordquerySilentauthAuthRequest {
+	s.LegalPersonId = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthRequest) SetOrganizationId(v string) *RecordquerySilentauthAuthRequest {
+	s.OrganizationId = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthRequest) SetAuthId(v string) *RecordquerySilentauthAuthRequest {
+	s.AuthId = &v
+	return s
+}
+
+type RecordquerySilentauthAuthResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 组织机构名称
+	Name *string `json:"name,omitempty" xml:"name,omitempty"`
+	// 组织机构证件号
+	IdNumber *string `json:"id_number,omitempty" xml:"id_number,omitempty"`
+	// 授权生效时间（yyyymmdd）
+	StartTime *string `json:"start_time,omitempty" xml:"start_time,omitempty"`
+	// 授权失效时间（yyyymmdd）
+	EndTime *string `json:"end_time,omitempty" xml:"end_time,omitempty"`
+	// 授权状态：1 进行中、2 成功、3 失败、4 取消
+	Status *string `json:"status,omitempty" xml:"status,omitempty"`
+	// 失败原因，status 为 3 时返回
+	FailReason *string `json:"fail_reason,omitempty" xml:"fail_reason,omitempty"`
+	// 授权资料下载地址
+	FileUrl *string `json:"file_url,omitempty" xml:"file_url,omitempty"`
+	// 授权流程签署链接，链接90天内有效
+	SignUrl *string `json:"sign_url,omitempty" xml:"sign_url,omitempty"`
+}
+
+func (s RecordquerySilentauthAuthResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s RecordquerySilentauthAuthResponse) GoString() string {
+	return s.String()
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetReqMsgId(v string) *RecordquerySilentauthAuthResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetResultCode(v string) *RecordquerySilentauthAuthResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetResultMsg(v string) *RecordquerySilentauthAuthResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetName(v string) *RecordquerySilentauthAuthResponse {
+	s.Name = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetIdNumber(v string) *RecordquerySilentauthAuthResponse {
+	s.IdNumber = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetStartTime(v string) *RecordquerySilentauthAuthResponse {
+	s.StartTime = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetEndTime(v string) *RecordquerySilentauthAuthResponse {
+	s.EndTime = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetStatus(v string) *RecordquerySilentauthAuthResponse {
+	s.Status = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetFailReason(v string) *RecordquerySilentauthAuthResponse {
+	s.FailReason = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetFileUrl(v string) *RecordquerySilentauthAuthResponse {
+	s.FileUrl = &v
+	return s
+}
+
+func (s *RecordquerySilentauthAuthResponse) SetSignUrl(v string) *RecordquerySilentauthAuthResponse {
+	s.SignUrl = &v
+	return s
+}
+
+type SubmitSilentauthFileRequest struct {
+	// OAuth模式下的授权token
+	AuthToken         *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	ProductInstanceId *string `json:"product_instance_id,omitempty" xml:"product_instance_id,omitempty"`
+	// string
+	// 待上传文件
+	FileObject io.Reader `json:"fileObject,omitempty" xml:"fileObject,omitempty"`
+	// 待上传文件名
+	FileObjectName *string `json:"fileObjectName,omitempty" xml:"fileObjectName,omitempty"`
+	FileId         *string `json:"file_id,omitempty" xml:"file_id,omitempty" require:"true"`
+	// 授权流程ID
+	AuthId *string `json:"auth_id,omitempty" xml:"auth_id,omitempty" require:"true"`
+}
+
+func (s SubmitSilentauthFileRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s SubmitSilentauthFileRequest) GoString() string {
+	return s.String()
+}
+
+func (s *SubmitSilentauthFileRequest) SetAuthToken(v string) *SubmitSilentauthFileRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *SubmitSilentauthFileRequest) SetProductInstanceId(v string) *SubmitSilentauthFileRequest {
+	s.ProductInstanceId = &v
+	return s
+}
+
+func (s *SubmitSilentauthFileRequest) SetFileObject(v io.Reader) *SubmitSilentauthFileRequest {
+	s.FileObject = v
+	return s
+}
+
+func (s *SubmitSilentauthFileRequest) SetFileObjectName(v string) *SubmitSilentauthFileRequest {
+	s.FileObjectName = &v
+	return s
+}
+
+func (s *SubmitSilentauthFileRequest) SetFileId(v string) *SubmitSilentauthFileRequest {
+	s.FileId = &v
+	return s
+}
+
+func (s *SubmitSilentauthFileRequest) SetAuthId(v string) *SubmitSilentauthFileRequest {
+	s.AuthId = &v
+	return s
+}
+
+type SubmitSilentauthFileResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 提交结果
+	ReceiveResult *bool `json:"receive_result,omitempty" xml:"receive_result,omitempty"`
+}
+
+func (s SubmitSilentauthFileResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s SubmitSilentauthFileResponse) GoString() string {
+	return s.String()
+}
+
+func (s *SubmitSilentauthFileResponse) SetReqMsgId(v string) *SubmitSilentauthFileResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *SubmitSilentauthFileResponse) SetResultCode(v string) *SubmitSilentauthFileResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *SubmitSilentauthFileResponse) SetResultMsg(v string) *SubmitSilentauthFileResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *SubmitSilentauthFileResponse) SetReceiveResult(v bool) *SubmitSilentauthFileResponse {
+	s.ReceiveResult = &v
+	return s
+}
+
+type CreateAntcloudGatewayxFileUploadRequest struct {
+	// OAuth模式下的授权token
+	AuthToken *string `json:"auth_token,omitempty" xml:"auth_token,omitempty"`
+	// 上传文件作用的openapi method
+	ApiCode *string `json:"api_code,omitempty" xml:"api_code,omitempty" require:"true"`
+	// 文件标签，多个标签;分割
+	FileLabel *string `json:"file_label,omitempty" xml:"file_label,omitempty" maxLength:"100"`
+	// 自定义的文件元数据
+	FileMetadata *string `json:"file_metadata,omitempty" xml:"file_metadata,omitempty" maxLength:"1000"`
+	// 文件名，不传则随机生成文件名
+	FileName *string `json:"file_name,omitempty" xml:"file_name,omitempty" maxLength:"100"`
+	// 文件的多媒体类型
+	MimeType *string `json:"mime_type,omitempty" xml:"mime_type,omitempty"`
+	// 产品方的api归属集群，即productInstanceId
+	ApiCluster *string `json:"api_cluster,omitempty" xml:"api_cluster,omitempty"`
+}
+
+func (s CreateAntcloudGatewayxFileUploadRequest) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CreateAntcloudGatewayxFileUploadRequest) GoString() string {
+	return s.String()
+}
+
+func (s *CreateAntcloudGatewayxFileUploadRequest) SetAuthToken(v string) *CreateAntcloudGatewayxFileUploadRequest {
+	s.AuthToken = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadRequest) SetApiCode(v string) *CreateAntcloudGatewayxFileUploadRequest {
+	s.ApiCode = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadRequest) SetFileLabel(v string) *CreateAntcloudGatewayxFileUploadRequest {
+	s.FileLabel = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadRequest) SetFileMetadata(v string) *CreateAntcloudGatewayxFileUploadRequest {
+	s.FileMetadata = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadRequest) SetFileName(v string) *CreateAntcloudGatewayxFileUploadRequest {
+	s.FileName = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadRequest) SetMimeType(v string) *CreateAntcloudGatewayxFileUploadRequest {
+	s.MimeType = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadRequest) SetApiCluster(v string) *CreateAntcloudGatewayxFileUploadRequest {
+	s.ApiCluster = &v
+	return s
+}
+
+type CreateAntcloudGatewayxFileUploadResponse struct {
+	// 请求唯一ID，用于链路跟踪和问题排查
+	ReqMsgId *string `json:"req_msg_id,omitempty" xml:"req_msg_id,omitempty"`
+	// 结果码，一般OK表示调用成功
+	ResultCode *string `json:"result_code,omitempty" xml:"result_code,omitempty"`
+	// 异常信息的文本描述
+	ResultMsg *string `json:"result_msg,omitempty" xml:"result_msg,omitempty"`
+	// 上传有效期
+	ExpiredTime *string `json:"expired_time,omitempty" xml:"expired_time,omitempty" pattern:"\\d{4}[-]\\d{1,2}[-]\\d{1,2}[T]\\d{2}:\\d{2}:\\d{2}([Z]|([\\.]\\d{1,9})?[\\+]\\d{2}[\\:]?\\d{2})"`
+	// 32位文件唯一id
+	FileId *string `json:"file_id,omitempty" xml:"file_id,omitempty"`
+	// 放入http请求头里
+	UploadHeaders []*XNameValuePair `json:"upload_headers,omitempty" xml:"upload_headers,omitempty" type:"Repeated"`
+	// 文件上传地址
+	UploadUrl *string `json:"upload_url,omitempty" xml:"upload_url,omitempty"`
+}
+
+func (s CreateAntcloudGatewayxFileUploadResponse) String() string {
+	return tea.Prettify(s)
+}
+
+func (s CreateAntcloudGatewayxFileUploadResponse) GoString() string {
+	return s.String()
+}
+
+func (s *CreateAntcloudGatewayxFileUploadResponse) SetReqMsgId(v string) *CreateAntcloudGatewayxFileUploadResponse {
+	s.ReqMsgId = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadResponse) SetResultCode(v string) *CreateAntcloudGatewayxFileUploadResponse {
+	s.ResultCode = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadResponse) SetResultMsg(v string) *CreateAntcloudGatewayxFileUploadResponse {
+	s.ResultMsg = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadResponse) SetExpiredTime(v string) *CreateAntcloudGatewayxFileUploadResponse {
+	s.ExpiredTime = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadResponse) SetFileId(v string) *CreateAntcloudGatewayxFileUploadResponse {
+	s.FileId = &v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadResponse) SetUploadHeaders(v []*XNameValuePair) *CreateAntcloudGatewayxFileUploadResponse {
+	s.UploadHeaders = v
+	return s
+}
+
+func (s *CreateAntcloudGatewayxFileUploadResponse) SetUploadUrl(v string) *CreateAntcloudGatewayxFileUploadResponse {
+	s.UploadUrl = &v
+	return s
+}
+
 type Client struct {
 	Endpoint                *string
 	RegionId                *string
@@ -54741,7 +57129,7 @@ func (client *Client) DoRequest(version *string, action *string, protocol *strin
 				"req_msg_id":       antchainutil.GetNonce(),
 				"access_key":       client.AccessKeyId,
 				"base_sdk_version": tea.String("TeaSDK-2.0"),
-				"sdk_version":      tea.String("1.13.35"),
+				"sdk_version":      tea.String("1.13.49"),
 				"_prod_code":       tea.String("TWC"),
 				"_prod_channel":    tea.String("undefined"),
 			}
@@ -68192,6 +70580,720 @@ func (client *Client) QueryContractCompanyfourmetacheckEx(request *QueryContract
 	}
 	_result = &QueryContractCompanyfourmetacheckResponse{}
 	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.contract.companyfourmetacheck.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 静默授权链接获取（授权域入口）
+//
+// Summary: 静默授权链接获取（授权域入口）
+func (client *Client) CreateAuth(request *CreateAuthRequest) (_result *CreateAuthResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &CreateAuthResponse{}
+	_body, _err := client.CreateAuthEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 静默授权链接获取（授权域入口）
+//
+// Summary: 静默授权链接获取（授权域入口）
+func (client *Client) CreateAuthEx(request *CreateAuthRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *CreateAuthResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &CreateAuthResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.auth.create"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 静默授权状态查询
+//
+// Summary: 静默授权状态查询
+func (client *Client) QueryAuth(request *QueryAuthRequest) (_result *QueryAuthResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &QueryAuthResponse{}
+	_body, _err := client.QueryAuthEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 静默授权状态查询
+//
+// Summary: 静默授权状态查询
+func (client *Client) QueryAuthEx(request *QueryAuthRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryAuthResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &QueryAuthResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.auth.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 经办人支付宝刷脸实名发起
+//
+// Summary: 经办人支付宝刷脸实名发起
+func (client *Client) InitRealname(request *InitRealnameRequest) (_result *InitRealnameResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &InitRealnameResponse{}
+	_body, _err := client.InitRealnameEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 经办人支付宝刷脸实名发起
+//
+// Summary: 经办人支付宝刷脸实名发起
+func (client *Client) InitRealnameEx(request *InitRealnameRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *InitRealnameResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &InitRealnameResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.realname.init"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 实名认证状态查询
+//
+// Summary: 实名认证状态查询
+func (client *Client) QueryRealname(request *QueryRealnameRequest) (_result *QueryRealnameResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &QueryRealnameResponse{}
+	_body, _err := client.QueryRealnameEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 实名认证状态查询
+//
+// Summary: 实名认证状态查询
+func (client *Client) QueryRealnameEx(request *QueryRealnameRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryRealnameResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &QueryRealnameResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.realname.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: e签宝文件上传地址获取
+//
+// Summary: e签宝文件上传地址获取
+func (client *Client) UploadFile(request *UploadFileRequest) (_result *UploadFileResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &UploadFileResponse{}
+	_body, _err := client.UploadFileEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: e签宝文件上传地址获取
+//
+// Summary: e签宝文件上传地址获取
+func (client *Client) UploadFileEx(request *UploadFileRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *UploadFileResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &UploadFileResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.file.upload"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 盖章授权书提交
+//
+// Summary: 盖章授权书提交
+func (client *Client) CommitFile(request *CommitFileRequest) (_result *CommitFileResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &CommitFileResponse{}
+	_body, _err := client.CommitFileEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 盖章授权书提交
+//
+// Summary: 盖章授权书提交
+func (client *Client) CommitFileEx(request *CommitFileRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *CommitFileResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &CommitFileResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.file.commit"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: CA数字证书有效期查询
+//
+// Summary: CA数字证书有效期查询
+func (client *Client) QueryCa(request *QueryCaRequest) (_result *QueryCaResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &QueryCaResponse{}
+	_body, _err := client.QueryCaEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: CA数字证书有效期查询
+//
+// Summary: CA数字证书有效期查询
+func (client *Client) QueryCaEx(request *QueryCaRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QueryCaResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &QueryCaResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.ca.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: e签宝机构与经办人账号幂等建号
+//
+// Summary: e签宝机构与经办人账号幂等建号
+func (client *Client) CreateAccount(request *CreateAccountRequest) (_result *CreateAccountResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &CreateAccountResponse{}
+	_body, _err := client.CreateAccountEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: e签宝机构与经办人账号幂等建号
+//
+// Summary: e签宝机构与经办人账号幂等建号
+func (client *Client) CreateAccountEx(request *CreateAccountRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *CreateAccountResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &CreateAccountResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.account.create"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 静默授权链接获取（授权域入口）
+//
+// Summary: 静默授权链接获取（授权域入口）
+func (client *Client) CreateSilentauthAuth(request *CreateSilentauthAuthRequest) (_result *CreateSilentauthAuthResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &CreateSilentauthAuthResponse{}
+	_body, _err := client.CreateSilentauthAuthEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 静默授权链接获取（授权域入口）
+//
+// Summary: 静默授权链接获取（授权域入口）
+func (client *Client) CreateSilentauthAuthEx(request *CreateSilentauthAuthRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *CreateSilentauthAuthResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &CreateSilentauthAuthResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.silentauth.auth.create"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 静默授权状态查询（authId维度）-已废弃
+//
+// Summary: 静默授权状态查询（authId维度）-已废弃
+func (client *Client) QuerySilentauthAuth(request *QuerySilentauthAuthRequest) (_result *QuerySilentauthAuthResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &QuerySilentauthAuthResponse{}
+	_body, _err := client.QuerySilentauthAuthEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 静默授权状态查询（authId维度）-已废弃
+//
+// Summary: 静默授权状态查询（authId维度）-已废弃
+func (client *Client) QuerySilentauthAuthEx(request *QuerySilentauthAuthRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QuerySilentauthAuthResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &QuerySilentauthAuthResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.silentauth.auth.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 经办人支付宝刷脸实名发起
+//
+// Summary: 经办人支付宝刷脸实名发起
+func (client *Client) InitSilentauthRealname(request *InitSilentauthRealnameRequest) (_result *InitSilentauthRealnameResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &InitSilentauthRealnameResponse{}
+	_body, _err := client.InitSilentauthRealnameEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 经办人支付宝刷脸实名发起
+//
+// Summary: 经办人支付宝刷脸实名发起
+func (client *Client) InitSilentauthRealnameEx(request *InitSilentauthRealnameRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *InitSilentauthRealnameResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &InitSilentauthRealnameResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.silentauth.realname.init"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 实名认证状态查询
+//
+// Summary: 实名认证状态查询
+func (client *Client) QuerySilentauthRealname(request *QuerySilentauthRealnameRequest) (_result *QuerySilentauthRealnameResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &QuerySilentauthRealnameResponse{}
+	_body, _err := client.QuerySilentauthRealnameEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 实名认证状态查询
+//
+// Summary: 实名认证状态查询
+func (client *Client) QuerySilentauthRealnameEx(request *QuerySilentauthRealnameRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QuerySilentauthRealnameResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &QuerySilentauthRealnameResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.silentauth.realname.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: e签宝文件上传地址获取
+//
+// Summary: e签宝文件上传地址获取
+func (client *Client) UploadSilentauthFile(request *UploadSilentauthFileRequest) (_result *UploadSilentauthFileResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &UploadSilentauthFileResponse{}
+	_body, _err := client.UploadSilentauthFileEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: e签宝文件上传地址获取
+//
+// Summary: e签宝文件上传地址获取
+func (client *Client) UploadSilentauthFileEx(request *UploadSilentauthFileRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *UploadSilentauthFileResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &UploadSilentauthFileResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.silentauth.file.upload"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 盖章授权书提交
+//
+// Summary: 盖章授权书提交
+func (client *Client) CommitSilentauthFile(request *CommitSilentauthFileRequest) (_result *CommitSilentauthFileResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &CommitSilentauthFileResponse{}
+	_body, _err := client.CommitSilentauthFileEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 盖章授权书提交
+//
+// Summary: 盖章授权书提交
+func (client *Client) CommitSilentauthFileEx(request *CommitSilentauthFileRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *CommitSilentauthFileResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &CommitSilentauthFileResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.silentauth.file.commit"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: CA数字证书有效期查询
+//
+// Summary: CA数字证书有效期查询
+func (client *Client) QuerySilentauthCa(request *QuerySilentauthCaRequest) (_result *QuerySilentauthCaResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &QuerySilentauthCaResponse{}
+	_body, _err := client.QuerySilentauthCaEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: CA数字证书有效期查询
+//
+// Summary: CA数字证书有效期查询
+func (client *Client) QuerySilentauthCaEx(request *QuerySilentauthCaRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *QuerySilentauthCaResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &QuerySilentauthCaResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.silentauth.ca.query"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: e签宝机构与经办人账号幂等建号
+//
+// Summary: e签宝机构与经办人账号幂等建号
+func (client *Client) CreateSilentauthAccount(request *CreateSilentauthAccountRequest) (_result *CreateSilentauthAccountResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &CreateSilentauthAccountResponse{}
+	_body, _err := client.CreateSilentauthAccountEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: e签宝机构与经办人账号幂等建号
+//
+// Summary: e签宝机构与经办人账号幂等建号
+func (client *Client) CreateSilentauthAccountEx(request *CreateSilentauthAccountRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *CreateSilentauthAccountResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &CreateSilentauthAccountResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.silentauth.account.create"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 静默授权有效记录查询（证件号维度，效期毫秒透传）
+//
+// Summary: 静默授权有效记录查询（证件号维度，效期毫秒透传）
+func (client *Client) RecordquerySilentauthAuth(request *RecordquerySilentauthAuthRequest) (_result *RecordquerySilentauthAuthResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &RecordquerySilentauthAuthResponse{}
+	_body, _err := client.RecordquerySilentauthAuthEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 静默授权有效记录查询（证件号维度，效期毫秒透传）
+//
+// Summary: 静默授权有效记录查询（证件号维度，效期毫秒透传）
+func (client *Client) RecordquerySilentauthAuthEx(request *RecordquerySilentauthAuthRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *RecordquerySilentauthAuthResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &RecordquerySilentauthAuthResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.silentauth.auth.recordquery"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 盖章授权书提交
+//
+// Summary: 盖章授权书提交
+func (client *Client) SubmitSilentauthFile(request *SubmitSilentauthFileRequest) (_result *SubmitSilentauthFileResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &SubmitSilentauthFileResponse{}
+	_body, _err := client.SubmitSilentauthFileEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 盖章授权书提交
+//
+// Summary: 盖章授权书提交
+func (client *Client) SubmitSilentauthFileEx(request *SubmitSilentauthFileRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *SubmitSilentauthFileResponse, _err error) {
+	if !tea.BoolValue(util.IsUnset(request.FileObject)) {
+		uploadReq := &CreateAntcloudGatewayxFileUploadRequest{
+			AuthToken: request.AuthToken,
+			ApiCode:   tea.String("twc.notary.silentauth.file.submit"),
+			FileName:  request.FileObjectName,
+		}
+		uploadResp, _err := client.CreateAntcloudGatewayxFileUploadEx(uploadReq, headers, runtime)
+		if _err != nil {
+			return _result, _err
+		}
+
+		if !tea.BoolValue(antchainutil.IsSuccess(uploadResp.ResultCode, tea.String("200"))) {
+			submitSilentauthFileResponse := &SubmitSilentauthFileResponse{
+				ReqMsgId:   uploadResp.ReqMsgId,
+				ResultCode: uploadResp.ResultCode,
+				ResultMsg:  uploadResp.ResultMsg,
+			}
+			_result = submitSilentauthFileResponse
+			return _result, _err
+		}
+
+		uploadHeaders := antchainutil.ParseUploadHeaders(uploadResp.UploadHeaders)
+		_err = antchainutil.PutObject(request.FileObject, uploadHeaders, uploadResp.UploadUrl)
+		if _err != nil {
+			return _result, _err
+		}
+		request.FileId = uploadResp.FileId
+		request.FileObject = nil
+	}
+
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &SubmitSilentauthFileResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("twc.notary.silentauth.file.submit"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = tea.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 创建HTTP PUT提交的文件上传
+//
+// Summary: 文件上传创建
+func (client *Client) CreateAntcloudGatewayxFileUpload(request *CreateAntcloudGatewayxFileUploadRequest) (_result *CreateAntcloudGatewayxFileUploadResponse, _err error) {
+	runtime := &util.RuntimeOptions{}
+	headers := make(map[string]*string)
+	_result = &CreateAntcloudGatewayxFileUploadResponse{}
+	_body, _err := client.CreateAntcloudGatewayxFileUploadEx(request, headers, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = _body
+	return _result, _err
+}
+
+// Description:
+//
+// Description: 创建HTTP PUT提交的文件上传
+//
+// Summary: 文件上传创建
+func (client *Client) CreateAntcloudGatewayxFileUploadEx(request *CreateAntcloudGatewayxFileUploadRequest, headers map[string]*string, runtime *util.RuntimeOptions) (_result *CreateAntcloudGatewayxFileUploadResponse, _err error) {
+	_err = util.ValidateModel(request)
+	if _err != nil {
+		return _result, _err
+	}
+	_result = &CreateAntcloudGatewayxFileUploadResponse{}
+	_body, _err := client.DoRequest(tea.String("1.0"), tea.String("antcloud.gatewayx.file.upload.create"), tea.String("HTTPS"), tea.String("POST"), tea.String("/gateway.do"), tea.ToMap(request), headers, runtime)
 	if _err != nil {
 		return _result, _err
 	}
